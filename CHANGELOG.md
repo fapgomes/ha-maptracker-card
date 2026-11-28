@@ -5,6 +5,14 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] — 2026-11-28
+
+### Fixed
+
+- OpenStreetMap tiles showed "Access blocked" (403): Home Assistant strips
+  the Referer from every request, and OSM rejects requests without one. The
+  default layer now sends the origin as Referer.
+
 ## [0.1.1] — 2026-11-28
 
 ### Fixed
