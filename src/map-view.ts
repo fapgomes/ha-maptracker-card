@@ -1,4 +1,4 @@
-import * as L from 'leaflet'
+import * as L from 'leaflet/dist/leaflet-src.esm.js'
 import leafletCss from './leaflet-css'
 import { isStale, positionAt, splitAt } from './points'
 import type { ResolvedEntity, TrackPoint } from './types'
