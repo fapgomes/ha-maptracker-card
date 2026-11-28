@@ -1,0 +1,18 @@
+{
+  "filter.all": "All",
+  "nav.previous": "Previous day",
+  "nav.next": "Next day",
+  "empty": "No locations on this day (history may have been purged)",
+  "loading": "Loading…",
+  "error": "Could not load history: {error}",
+  "marker.last_seen": "last location at {time}",
+  "marker.accuracy": "±{m} m",
+  "no_entities": "No GPS trackers found",
+  "editor.title": "Title",
+  "editor.entities": "Entities",
+  "editor.max_days": "Days of history",
+  "editor.height": "Height (px)",
+  "editor.stale_after": "Stale after (minutes)",
+  "editor.max_accuracy": "Maximum accuracy (m)",
+  "editor.show_dots": "Show dots"
+}

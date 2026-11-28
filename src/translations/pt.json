@@ -1,0 +1,18 @@
+{
+  "filter.all": "Todos",
+  "nav.previous": "Dia anterior",
+  "nav.next": "Dia seguinte",
+  "empty": "Sem localizações neste dia (o histórico pode já ter sido apagado)",
+  "loading": "A carregar…",
+  "error": "Não foi possível carregar o histórico: {error}",
+  "marker.last_seen": "última localização às {time}",
+  "marker.accuracy": "±{m} m",
+  "no_entities": "Nenhum tracker com GPS encontrado",
+  "editor.title": "Título",
+  "editor.entities": "Entidades",
+  "editor.max_days": "Dias de histórico",
+  "editor.height": "Altura (px)",
+  "editor.stale_after": "Desatualizado após (minutos)",
+  "editor.max_accuracy": "Precisão máxima (m)",
+  "editor.show_dots": "Mostrar pontos"
+}
