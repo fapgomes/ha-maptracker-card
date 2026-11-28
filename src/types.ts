@@ -6,6 +6,7 @@ export interface MapTrackerCardConfig {
   entities?: Array<string | EntityConfig>
   max_days?: number
   height?: number
+  zoom?: number
   stale_after?: number
   max_accuracy?: number
   show_dots?: boolean

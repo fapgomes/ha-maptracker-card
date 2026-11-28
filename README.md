@@ -71,6 +71,7 @@ entities:
     color: "#e53935"
 max_days: 365
 height: 450
+zoom: 14
 stale_after: 30
 max_accuracy: 200
 show_dots: false
@@ -79,7 +80,7 @@ tile_url: https://tile.openstreetmap.org/{z}/{x}/{y}.png
 language: en
 ```
 
-The card also has a visual editor (title, entities, `max_days`, `height`,
+The card also has a visual editor (title, entities, `max_days`, `height`, `zoom`,
 `stale_after`, `max_accuracy`, `show_dots` and `show_legend`); `tile_url`, `language` and the
 per-entity `name` and `color` are set in YAML.
 
@@ -91,6 +92,7 @@ per-entity `name` and `color` are set in YAML.
 | `title`        | string  | none          | Card header. |
 | `max_days`     | number  | `365`         | How far back the day navigator (arrows and calendar) can go. |
 | `height`       | number  | `450`         | Map height, in pixels. |
+| `zoom`         | number  | unset         | Initial zoom, centred on home. Unset fits the map to the day's tracks. Choosing a single device still zooms to its track. |
 | `stale_after`  | number  | `30`          | Minutes without a new position after which a marker is shown as stale. |
 | `max_accuracy` | number  | unset         | Maximum `gps_accuracy`, in metres; positions with worse accuracy are discarded. Unset means no filter. |
 | `show_dots`    | boolean | `false`       | Draw a dot at every recorded position along the track. |

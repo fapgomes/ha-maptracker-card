@@ -6,7 +6,7 @@ import type { MapTrackerCardConfig } from './types'
 
 export { mergeEntities } from './editor-logic'
 
-const OPTIONAL_NUMBERS = ['max_days', 'height', 'stale_after', 'max_accuracy'] as const
+const OPTIONAL_NUMBERS = ['max_days', 'height', 'zoom', 'stale_after', 'max_accuracy'] as const
 
 export class MapTrackerCardEditor extends LitElement {
   static override properties = {
@@ -30,6 +30,7 @@ export class MapTrackerCardEditor extends LitElement {
       },
       { name: 'max_days', selector: { number: { min: 1, max: 3650, mode: 'box' } } },
       { name: 'height', selector: { number: { min: 200, max: 1200, unit_of_measurement: 'px', mode: 'box' } } },
+      { name: 'zoom', selector: { number: { min: 1, max: 19, mode: 'box' } } },
       { name: 'stale_after', selector: { number: { min: 1, max: 1440, unit_of_measurement: 'min', mode: 'box' } } },
       { name: 'max_accuracy', selector: { number: { min: 1, max: 10000, unit_of_measurement: 'm', mode: 'box' } } },
       { name: 'show_dots', selector: { boolean: {} } },

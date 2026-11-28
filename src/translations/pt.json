@@ -12,6 +12,7 @@
   "editor.entities": "Entidades",
   "editor.max_days": "Dias de histórico",
   "editor.height": "Altura (px)",
+  "editor.zoom": "Zoom inicial",
   "editor.stale_after": "Desatualizado após (minutos)",
   "editor.max_accuracy": "Precisão máxima (m)",
   "editor.show_dots": "Mostrar pontos",

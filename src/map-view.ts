@@ -47,7 +47,7 @@ export class MapView {
   constructor(
     container: HTMLElement,
     shadowRoot: ShadowRoot,
-    opts: { darkMode: boolean; tileUrl?: string; home: [number, number] },
+    opts: { darkMode: boolean; tileUrl?: string; home: [number, number]; zoom?: number },
   ) {
     if (!shadowRoot.querySelector('style[data-leaflet-css]')) {
       const style = document.createElement('style')
@@ -56,7 +56,7 @@ export class MapView {
       shadowRoot.appendChild(style)
     }
     this.homeLL = opts.home
-    this.map = L.map(container, { center: opts.home, zoom: 13, zoomControl: true })
+    this.map = L.map(container, { center: opts.home, zoom: opts.zoom ?? 13, zoomControl: true })
     this.customTiles = !!opts.tileUrl
     this.tiles = L.tileLayer(opts.tileUrl ?? OSM_URL, {
       attribution: ATTRIBUTION,
@@ -144,6 +144,10 @@ export class MapView {
       l.marker?.remove()
       this.layers.delete(id)
     }
+  }
+
+  showHome(zoom: number): void {
+    this.map.setView(this.homeLL, zoom)
   }
 
   fitToTracks(tracks: Array<{ points: TrackPoint[] }>): void {

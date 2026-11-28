@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit'
-import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, visibleEntities } from './card-logic'
+import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, useHomeView, visibleEntities } from './card-logic'
 import { resolveEntities } from './entities'
 import { DayHistory } from './history'
 import type { HomeAssistant } from './ha-types'
@@ -299,7 +299,11 @@ export class MapTrackerCard extends LitElement {
       },
       formatTime: ms => formatTime(ms, this._tz, this._lang),
     })
-    if (fit) map.fitToTracks(tracks)
+    if (fit) {
+      const zoom = this._config.zoom
+      if (typeof zoom === 'number' && useHomeView(zoom, this._filter, this._entities.map(e => e.entity_id))) map.showHome(zoom)
+      else map.fitToTracks(tracks)
+    }
   }
 
   private _setDay(dayKey: string): void {
@@ -354,6 +358,7 @@ export class MapTrackerCard extends LitElement {
     this._mapView = new MapView(container, this.renderRoot as ShadowRoot, {
       darkMode: this._darkMode,
       tileUrl: this._config?.tile_url,
+      zoom: this._config?.zoom,
       home: [hass.config.latitude, hass.config.longitude],
     })
     this._resizeObserver = new ResizeObserver(() => this._mapView?.invalidateSize())

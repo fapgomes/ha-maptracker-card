@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, visibleEntities } from '../src/card-logic'
+import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, useHomeView, visibleEntities } from '../src/card-logic'
 import { positionAt } from '../src/points'
 import { dayBounds } from '../src/time'
 import type { ResolvedEntity, TrackPoint } from '../src/types'
@@ -78,4 +78,12 @@ describe('legendToggle', () => {
   it('selects the clicked entity when the current filter is a vanished id', () => {
     expect(legendToggle('person.gone', 'person.a')).toBe('person.a')
   })
+})
+
+describe('useHomeView', () => {
+  const ids = ['person.a', 'person.b']
+  it('is false when zoom is unset', () => expect(useHomeView(undefined, 'all', ids)).toBe(false))
+  it('is true with zoom and filter all', () => expect(useHomeView(14, 'all', ids)).toBe(true))
+  it('is false with zoom and a known single entity', () => expect(useHomeView(14, 'person.a', ids)).toBe(false))
+  it('is true with zoom and a vanished filter id', () => expect(useHomeView(14, 'person.gone', ids)).toBe(true))
 })
