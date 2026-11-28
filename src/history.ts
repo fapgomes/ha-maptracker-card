@@ -50,6 +50,11 @@ export class DayHistory {
     return entry.promise
   }
 
+  /** The loaded record for the day (the live source of truth), if any; no query. */
+  peek(dayKey: string, entityIds: string[]): Result | undefined {
+    return this.cache.get(`${dayKey}|${[...entityIds].sort().join(',')}`)?.value
+  }
+
   applyLive(
     dayKey: string, entityId: string,
     state: { state: string; attributes: Record<string, unknown>; last_updated: string }, opts?: Opts,

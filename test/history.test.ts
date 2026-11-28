@@ -101,4 +101,16 @@ describe('DayHistory', () => {
     expect(h.applyLive(DAY, 'device_tracker.x', live(3, 4, NOW))).toBe(false)
     expect(h.applyLive(DAY, 'device_tracker.a', { state: 'unknown', attributes: {}, last_updated: iso(NOW) })).toBe(false)
   })
+
+  it('peek reflects consecutive live updates', async () => {
+    const { h } = make()
+    const ids = ['device_tracker.a']
+    expect(h.peek(DAY, ids)).toBeUndefined()
+    await h.load(DAY, 'UTC', ids, NOW)
+    expect(h.applyLive(DAY, ids[0], live(3, 4, NOW))).toBe(true)
+    expect(h.peek(DAY, ids)?.[ids[0]]).toHaveLength(2)
+    expect(h.applyLive(DAY, ids[0], live(5, 6, NOW + 60_000))).toBe(true)
+    const r = h.peek(DAY, ids) as Record<string, unknown[]>
+    expect(r[ids[0]]).toHaveLength(3)
+  })
 })

@@ -181,19 +181,22 @@ export class MapTrackerCard extends LitElement {
   private _handleLive(hass: HomeAssistant): void {
     const history = this._history
     if (!history) return
+    const today = this._today()
+    const ids = this._entities.map(e => e.entity_id)
     let changed = false
-    const live = this._loaded && this._dayKey === this._today()
     for (const e of this._entities) {
       const s = hass.states[e.entity_id]
       if (!s || this._seenUpdated.get(e.entity_id) === s.last_updated) continue
       this._seenUpdated.set(e.entity_id, s.last_updated)
-      if (!live) continue
-      if (history.applyLive(this._dayKey, e.entity_id, s, { maxAccuracy: this._config?.max_accuracy })) changed = true
+      // Always feed today's cache, even while another day is shown (no-op if not loaded).
+      if (history.applyLive(today, e.entity_id, s, { maxAccuracy: this._config?.max_accuracy })) changed = true
     }
-    if (!changed) return
-    // applyLive replaces the changed entity's array inside the cached record.
+    if (!changed || !this._loaded || this._dayKey !== today) return
+    const fresh = history.peek(today, ids)
+    if (!fresh) return
     if (this._followNow) this._minute = sliderMax(this._dayKey, this._tz, Date.now())
-    this._points = { ...this._points }
+    // Fresh record object; unchanged arrays keep their identity (dot cache).
+    this._points = { ...fresh }
     this._applyMap(false)
   }
 
