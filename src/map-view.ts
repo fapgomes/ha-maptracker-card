@@ -1,0 +1,176 @@
+import * as L from 'leaflet'
+import leafletCss from './leaflet-css'
+import { isStale, positionAt, splitAt } from './points'
+import type { ResolvedEntity, TrackPoint } from './types'
+
+const ATTRIBUTION = '&copy; OpenStreetMap contributors &copy; CARTO'
+const CARTO = (variant: 'light_all' | 'dark_all'): string =>
+  `https://{s}.basemaps.cartocdn.com/${variant}/{z}/{x}/{y}{r}.png`
+
+const escapeHtml = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+
+// Colours and picture URLs come from config/entity data: keep them out of attribute breakouts.
+const safeAttr = (s: string): string => escapeHtml(s)
+
+export interface MapTrack { entity: ResolvedEntity; points: TrackPoint[] }
+
+export interface SetTracksOpts {
+  staleAfter: number
+  showDots: boolean
+  labels: { lastSeen: (time: string) => string; accuracy: (m: number) => string }
+  formatTime: (ms: number) => string
+}
+
+interface Layers {
+  past: L.Polyline
+  future: L.Polyline
+  dots: L.LayerGroup
+  marker?: L.Marker
+  picture?: string
+  initials?: string
+  color?: string
+}
+
+export class MapView {
+  private map: L.Map
+  private tiles: L.TileLayer
+  private readonly customTiles: boolean
+  private layers = new Map<string, Layers>()
+  private readonly homeLL: L.LatLngTuple
+
+  constructor(
+    container: HTMLElement,
+    shadowRoot: ShadowRoot,
+    opts: { darkMode: boolean; tileUrl?: string; home: [number, number] },
+  ) {
+    if (!shadowRoot.querySelector('style[data-leaflet-css]')) {
+      const style = document.createElement('style')
+      style.setAttribute('data-leaflet-css', '')
+      style.textContent = leafletCss
+      shadowRoot.appendChild(style)
+    }
+    this.homeLL = opts.home
+    this.map = L.map(container, { center: opts.home, zoom: 13, zoomControl: true })
+    this.customTiles = !!opts.tileUrl
+    this.tiles = L.tileLayer(opts.tileUrl ?? CARTO(opts.darkMode ? 'dark_all' : 'light_all'), {
+      attribution: ATTRIBUTION,
+      subdomains: 'abcd',
+      maxZoom: 19,
+    }).addTo(this.map)
+  }
+
+  setDarkMode(dark: boolean): void {
+    if (this.customTiles) return
+    this.tiles.setUrl(CARTO(dark ? 'dark_all' : 'light_all'))
+  }
+
+  setTracks(tracks: MapTrack[], t: number, opts: SetTracksOpts): void {
+    const seen = new Set<string>()
+    for (const { entity, points } of tracks) {
+      seen.add(entity.entity_id)
+      let l = this.layers.get(entity.entity_id)
+      if (!l) {
+        l = {
+          past: L.polyline([], { opacity: 0.9, weight: 4 }).addTo(this.map),
+          future: L.polyline([], { opacity: 0.25, weight: 3, dashArray: '4 6' }).addTo(this.map),
+          dots: L.layerGroup().addTo(this.map),
+        }
+        this.layers.set(entity.entity_id, l)
+      }
+      const { past, future } = splitAt(points, t)
+      const toLL = (p: TrackPoint): L.LatLngTuple => [p.lat, p.lon]
+      l.past.setStyle({ color: entity.color }).setLatLngs(past.map(toLL))
+      l.future.setStyle({ color: entity.color }).setLatLngs(future.map(toLL))
+
+      l.dots.clearLayers()
+      if (opts.showDots) {
+        for (const p of points) {
+          L.circleMarker(toLL(p), {
+            radius: 3, color: entity.color, fillColor: entity.color, fillOpacity: 0.8, weight: 1,
+            interactive: false,
+          }).addTo(l.dots)
+        }
+      }
+
+      const cur = positionAt(points, t)
+      if (!cur) {
+        if (l.marker) { l.marker.remove(); l.marker = undefined }
+        continue
+      }
+      const stale = isStale(cur, t, opts.staleAfter)
+      if (!l.marker) {
+        l.marker = L.marker([cur.lat, cur.lon], { icon: this.icon(entity), opacity: stale ? 0.5 : 1 })
+          .bindPopup('')
+          .addTo(this.map)
+      } else {
+        l.marker.setLatLng([cur.lat, cur.lon])
+        l.marker.setOpacity(stale ? 0.5 : 1)
+      }
+      if (l.picture !== entity.picture || l.initials !== entity.initials || l.color !== entity.color) {
+        l.marker.setIcon(this.icon(entity))
+      }
+      l.picture = entity.picture
+      l.initials = entity.initials
+      l.color = entity.color
+      l.marker.setPopupContent(this.popup(entity, cur, stale, opts))
+    }
+
+    for (const [id, l] of this.layers) {
+      if (seen.has(id)) continue
+      l.past.remove()
+      l.future.remove()
+      l.dots.remove()
+      l.marker?.remove()
+      this.layers.delete(id)
+    }
+  }
+
+  fitToTracks(tracks: Array<{ points: TrackPoint[] }>): void {
+    const ll = tracks.flatMap((tr) => tr.points.map((p): L.LatLngTuple => [p.lat, p.lon]))
+    if (ll.length === 0) {
+      this.map.setView(this.homeLL, 13)
+      return
+    }
+    this.map.fitBounds(L.latLngBounds(ll), { padding: [30, 30] })
+  }
+
+  invalidateSize(): void {
+    this.map.invalidateSize()
+  }
+
+  destroy(): void {
+    for (const l of this.layers.values()) {
+      l.past.remove()
+      l.future.remove()
+      l.dots.remove()
+      l.marker?.remove()
+    }
+    this.layers.clear()
+    this.map.remove()
+  }
+
+  private icon(e: ResolvedEntity): L.DivIcon {
+    const inner = e.picture
+      ? `<img src="${safeAttr(e.picture)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`
+      : `<span style="font:600 14px/30px sans-serif;color:#fff">${escapeHtml(e.initials)}</span>`
+    const style =
+      `width:36px;height:36px;box-sizing:border-box;border-radius:50%;border:3px solid ${safeAttr(e.color)};` +
+      `background:${safeAttr(e.color)};overflow:hidden;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)`
+    return L.divIcon({
+      className: 'mt-marker',
+      html: `<div style="${style}">${inner}</div>`,
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
+      popupAnchor: [0, -18],
+    })
+  }
+
+  private popup(e: ResolvedEntity, p: TrackPoint, stale: boolean, o: SetTracksOpts): string {
+    const lines = [`<strong>${escapeHtml(e.name)}</strong>`]
+    lines.push(escapeHtml(stale ? o.labels.lastSeen(o.formatTime(p.lastSeen)) : o.formatTime(p.t)))
+    if (p.accuracy !== undefined) lines.push(escapeHtml(o.labels.accuracy(Math.round(p.accuracy))))
+    if (p.zone) lines.push(escapeHtml(p.zone))
+    return lines.join('<br>')
+  }
+}
