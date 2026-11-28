@@ -1,5 +1,6 @@
 import { LitElement, nothing, html } from 'lit'
-import { entityIds, mergeEntities } from './editor-logic'
+import { displayedEntities, mergeEntities } from './editor-logic'
+import { discoverTrackers } from './entities'
 import type { HomeAssistant } from './ha-types'
 import { createTranslator, pickLanguage, type TranslateFn } from './localize'
 import type { MapTrackerCardConfig } from './types'
@@ -38,6 +39,10 @@ export class MapTrackerCardEditor extends LitElement {
     ]
   }
 
+  private discovered(): string[] {
+    return this.hass ? discoverTrackers(this.hass) : []
+  }
+
   private computeLabel = (t: TranslateFn) => (s: { name: string }): string => {
     const key = `editor.${s.name}`
     const label = t(key)
@@ -47,7 +52,7 @@ export class MapTrackerCardEditor extends LitElement {
   private valueChanged(e: CustomEvent<{ value: Record<string, unknown> }>): void {
     const raw: Record<string, unknown> = { ...e.detail.value }
     const selected = Array.isArray(raw.entities) ? (raw.entities as string[]) : []
-    const merged = mergeEntities(this._config?.entities, selected)
+    const merged = mergeEntities(this._config?.entities, selected, this.discovered())
     if (merged === undefined) delete raw.entities
     else raw.entities = merged
     for (const key of OPTIONAL_NUMBERS) {
@@ -62,7 +67,7 @@ export class MapTrackerCardEditor extends LitElement {
   override render() {
     if (!this._config || !this.hass) return nothing
     const t = createTranslator(pickLanguage(this._config.language, this.hass.locale?.language))
-    const data = { ...this._config, entities: entityIds(this._config.entities) }
+    const data = { ...this._config, entities: displayedEntities(this._config.entities, this.discovered()) }
     return html`<ha-form
       .hass=${this.hass}
       .data=${data}
