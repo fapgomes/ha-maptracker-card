@@ -5,6 +5,15 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] — 2026-11-28
+
+### Added
+
+- Colour legend between the date bar and the map (`show_legend`, on by
+  default, also in the visual editor): one entry per device with its colour
+  and name. Clicking an entry filters the map to that device; clicking it
+  again shows all of them.
+
 ## [0.1.2] — 2026-11-28
 
 ### Fixed
