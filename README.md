@@ -93,7 +93,7 @@ per-entity `name` and `color` are set in YAML.
 | `stale_after`  | number  | `30`          | Minutes without a new position after which a marker is shown as stale. |
 | `max_accuracy` | number  | unset         | Maximum `gps_accuracy`, in metres; positions with worse accuracy are discarded. Unset means no filter. |
 | `show_dots`    | boolean | `false`       | Draw a dot at every recorded position along the track. |
-| `tile_url`     | string  | CARTO tiles   | Tile URL template (`{z}/{x}/{y}`) to use instead of the default light/dark CARTO basemap. |
+| `tile_url`     | string  | OSM tiles     | Tile URL template (`{z}/{x}/{y}`) to use instead of the default OpenStreetMap layer (shown inverted in dark mode). |
 | `language`     | string  | HA language   | `en` or `pt`; falls back to the Home Assistant language, then English. |
 
 Per-entity options (when an entry in `entities` is an object):

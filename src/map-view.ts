@@ -3,9 +3,12 @@ import leafletCss from './leaflet-css'
 import { isStale, positionAt, splitAt } from './points'
 import type { ResolvedEntity, TrackPoint } from './types'
 
-const ATTRIBUTION = '&copy; OpenStreetMap contributors &copy; CARTO'
-const CARTO = (variant: 'light_all' | 'dark_all'): string =>
-  `https://{s}.basemaps.cartocdn.com/${variant}/{z}/{x}/{y}{r}.png`
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+// CARTO basemaps now answer every keyless request with an "API KEY REQUIRED"
+// tile, so the default is the standard OpenStreetMap layer. It has no dark
+// variant: dark mode inverts it with a CSS filter instead.
+const OSM_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const DARK_FILTER = 'invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)'
 
 const escapeHtml = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
@@ -55,16 +58,17 @@ export class MapView {
     this.homeLL = opts.home
     this.map = L.map(container, { center: opts.home, zoom: 13, zoomControl: true })
     this.customTiles = !!opts.tileUrl
-    this.tiles = L.tileLayer(opts.tileUrl ?? CARTO(opts.darkMode ? 'dark_all' : 'light_all'), {
+    this.tiles = L.tileLayer(opts.tileUrl ?? OSM_URL, {
       attribution: ATTRIBUTION,
-      subdomains: 'abcd',
       maxZoom: 19,
     }).addTo(this.map)
+    this.setDarkMode(opts.darkMode)
   }
 
   setDarkMode(dark: boolean): void {
     if (this.customTiles) return
-    this.tiles.setUrl(CARTO(dark ? 'dark_all' : 'light_all'))
+    const el = this.tiles.getContainer()
+    if (el) el.style.filter = dark ? DARK_FILTER : ''
   }
 
   setTracks(tracks: MapTrack[], t: number, opts: SetTracksOpts): void {
