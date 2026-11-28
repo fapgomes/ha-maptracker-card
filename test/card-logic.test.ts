@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, useHomeView, visibleEntities } from '../src/card-logic'
+import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, timelineMarks, useHomeView, visibleEntities } from '../src/card-logic'
 import { positionAt } from '../src/points'
 import { dayBounds } from '../src/time'
 import type { ResolvedEntity, TrackPoint } from '../src/types'
@@ -86,4 +86,15 @@ describe('useHomeView', () => {
   it('is true with zoom and filter all', () => expect(useHomeView(14, 'all', ids)).toBe(true))
   it('is false with zoom and a known single entity', () => expect(useHomeView(14, 'person.a', ids)).toBe(false))
   it('is true with zoom and a vanished filter id', () => expect(useHomeView(14, 'person.gone', ids)).toBe(true))
+})
+
+describe('timelineMarks', () => {
+  const dayStart = Date.UTC(2026, 10, 28)
+  const p = (min: number): TrackPoint => ({ t: dayStart + min * 60000 + 13000, lastSeen: dayStart, lat: 1, lon: 2 })
+  it('maps minutes onto the slider scale', () => expect(timelineMarks([p(0), p(720), p(1439)], dayStart, 1439)).toEqual([0, 720 / 1439, 1]))
+  it('collapses duplicate minutes', () => expect(timelineMarks([p(5), p(5)], dayStart, 100)).toEqual([0.05]))
+  it('clamps points past max (today)', () => expect(timelineMarks([p(200)], dayStart, 100)).toEqual([1]))
+  it('clamps points before the day', () => expect(timelineMarks([{ ...p(0), t: dayStart - 60000 }], dayStart, 100)).toEqual([0]))
+  it('returns [0] marks when max is 0', () => expect(timelineMarks([p(0), p(3)], dayStart, 0)).toEqual([0]))
+  it('is empty without points', () => expect(timelineMarks([], dayStart, 1439)).toEqual([]))
 })

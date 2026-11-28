@@ -1,5 +1,5 @@
-import { LitElement, css, html, nothing } from 'lit'
-import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, useHomeView, visibleEntities } from './card-logic'
+import { LitElement, css, html, nothing, svg } from 'lit'
+import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, timelineMarks, useHomeView, visibleEntities } from './card-logic'
 import { resolveEntities } from './entities'
 import { DayHistory } from './history'
 import type { HomeAssistant } from './ha-types'
@@ -77,6 +77,9 @@ export class MapTrackerCard extends LitElement {
         throw new Error(`maptracker-card: "${k}" must be a positive number`)
       }
     }
+    if (config.zoom !== undefined && (typeof config.zoom !== 'number' || !(config.zoom >= 1 && config.zoom <= 19))) {
+      throw new Error('maptracker-card: "zoom" must be a number between 1 and 19')
+    }
     this._config = { ...config }
     this._filter = 'all'
     // Entities, language and the first load are (re)initialised with the next hass.
@@ -120,7 +123,8 @@ export class MapTrackerCard extends LitElement {
   getGridOptions() {
     const height = this._config?.height ?? DEFAULTS.height
     const legend = (this._config?.show_legend ?? DEFAULTS.show_legend) ? 40 : 0
-    return { columns: 'full', rows: Math.ceil((height + 110 + legend) / 56), min_rows: 6 }
+    const lanes = (this._entities?.length ?? 0) * 6
+    return { columns: 'full', rows: Math.ceil((height + 110 + legend + lanes) / 56), min_rows: 6 }
   }
 
   override connectedCallback(): void {
@@ -428,6 +432,13 @@ export class MapTrackerCard extends LitElement {
               <input type="range" min="0" max=${max} step="1" .value=${String(minute)}
                 aria-label=${formatTime(start + minute * 60000, this._tz, this._lang)}
                 @input=${this._onSlider}>
+              <div class="lanes" aria-hidden="true">
+                ${this._visible().map(e => {
+                  const d = timelineMarks(this._points[e.entity_id] ?? NO_POINTS, start, max)
+                    .map(f => `M${+(f * 1000).toFixed(3)} 0V1`).join('')
+                  return html`<svg class="lane" viewBox="0 0 1000 1" preserveAspectRatio="none">${svg`<path d=${d} stroke=${e.color} stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></path>`}</svg>`
+                })}
+              </div>
               <div class="time">${formatTime(start + minute * 60000, this._tz, this._lang)}</div>
             </div>`}
       </ha-card>`
@@ -473,6 +484,8 @@ export class MapTrackerCard extends LitElement {
     }
     .slider { padding: 8px 16px 12px; }
     .slider input { width: 100%; accent-color: var(--primary-color); }
+    .lanes { margin: 2px 8px 0; display: flex; flex-direction: column; gap: 2px; }
+    .lane { display: block; width: 100%; height: 4px; }
     .time { text-align: center; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
   `
 }
