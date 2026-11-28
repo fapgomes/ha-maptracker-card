@@ -5,6 +5,14 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] — 2026-11-28
+
+### Fixed
+
+- The map showed "API KEY REQUIRED" instead of streets: CARTO basemaps now
+  require an API key. The default layer is now OpenStreetMap, inverted with a
+  CSS filter in dark mode.
+
 ## [0.1.0] — 2026-11-28
 
 ### Added

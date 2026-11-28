@@ -1,6 +1,6 @@
 {
   "name": "maptracker-card",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lovelace card to browse the location history of Home Assistant device trackers by day and hour",
   "license": "GPL-3.0-or-later",
   "repository": { "type": "git", "url": "git+https://github.com/fapgomes/ha-maptracker-card.git" },
