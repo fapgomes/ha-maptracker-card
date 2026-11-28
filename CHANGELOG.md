@@ -5,6 +5,16 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] — 2026-11-28
+
+### Added
+
+- `zoom` option (1–19, also in the visual editor): the map opens centred on
+  home at that zoom instead of fitting every track. Choosing a single device
+  still zooms to its track.
+- Under the time slider, one thin line per visible device marks, in the
+  device's colour, the minutes with a recorded position.
+
 ## [0.2.0] — 2026-11-28
 
 ### Added
