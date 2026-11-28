@@ -28,6 +28,11 @@ export class MapTrackerCard extends LitElement {
     _lang: { state: true },
   }
 
+  static async getConfigElement() {
+    await import('./maptracker-card-editor')
+    return document.createElement('maptracker-card-editor')
+  }
+
   static getStubConfig(): Partial<MapTrackerCardConfig> {
     return { type: 'custom:maptracker-card' }
   }
