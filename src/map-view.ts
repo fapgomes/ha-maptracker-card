@@ -30,6 +30,8 @@ interface Layers {
   picture?: string
   initials?: string
   color?: string
+  dotsKey?: { points: TrackPoint[]; show: boolean; color: string }
+  lineColor?: string
 }
 
 export class MapView {
@@ -80,17 +82,27 @@ export class MapView {
       }
       const { past, future } = splitAt(points, t)
       const toLL = (p: TrackPoint): L.LatLngTuple => [p.lat, p.lon]
-      l.past.setStyle({ color: entity.color }).setLatLngs(past.map(toLL))
-      l.future.setStyle({ color: entity.color }).setLatLngs(future.map(toLL))
+      l.past.setLatLngs(past.map(toLL))
+      l.future.setLatLngs(future.map(toLL))
+      if (l.lineColor !== entity.color) {
+        l.past.setStyle({ color: entity.color })
+        l.future.setStyle({ color: entity.color })
+        l.lineColor = entity.color
+      }
 
-      l.dots.clearLayers()
-      if (opts.showDots) {
-        for (const p of points) {
-          L.circleMarker(toLL(p), {
-            radius: 3, color: entity.color, fillColor: entity.color, fillOpacity: 0.8, weight: 1,
-            interactive: false,
-          }).addTo(l.dots)
+      // Dots depend only on the track, not on t: rebuild only when it changes.
+      const k = l.dotsKey
+      if (!k || k.points !== points || k.show !== opts.showDots || k.color !== entity.color) {
+        l.dots.clearLayers()
+        if (opts.showDots) {
+          for (const p of points) {
+            L.circleMarker(toLL(p), {
+              radius: 3, color: entity.color, fillColor: entity.color, fillOpacity: 0.8, weight: 1,
+              interactive: false,
+            }).addTo(l.dots)
+          }
         }
+        l.dotsKey = { points, show: opts.showDots, color: entity.color }
       }
 
       const cur = positionAt(points, t)
