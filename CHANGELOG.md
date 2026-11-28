@@ -5,6 +5,14 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] — 2026-11-28
+
+### Changed
+
+- With `entities` unset, the visual editor lists the auto-discovered
+  trackers instead of an empty picker, so unwanted ones can simply be
+  removed. The config stays on auto-discovery until the list is changed.
+
 ## [0.3.0] — 2026-11-28
 
 ### Added
