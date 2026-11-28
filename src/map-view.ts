@@ -144,7 +144,7 @@ export class MapView {
       this.map.setView(this.homeLL, 13)
       return
     }
-    this.map.fitBounds(L.latLngBounds(ll), { padding: [30, 30] })
+    this.map.fitBounds(L.latLngBounds(ll), { padding: [30, 30], maxZoom: 16 })
   }
 
   invalidateSize(): void {

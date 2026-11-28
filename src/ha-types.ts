@@ -7,6 +7,7 @@ export interface HassEntity {
 }
 
 export interface HomeAssistant {
+  connected?: boolean
   states: Record<string, HassEntity>
   locale: { language: string; time_zone?: 'local' | 'server' }
   config: { time_zone: string; latitude: number; longitude: number }

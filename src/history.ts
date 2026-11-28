@@ -50,6 +50,11 @@ export class DayHistory {
     return entry.promise
   }
 
+  /** Drops every cache entry of the day, so the next load queries again. */
+  invalidate(dayKey: string): void {
+    for (const [key, entry] of this.cache) if (entry.dayKey === dayKey) this.cache.delete(key)
+  }
+
   /** The loaded record for the day (the live source of truth), if any; no query. */
   peek(dayKey: string, entityIds: string[]): Result | undefined {
     return this.cache.get(`${dayKey}|${[...entityIds].sort().join(',')}`)?.value

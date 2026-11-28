@@ -16,3 +16,12 @@ export function initialSliderValue(dayKey: string, tz: string, nowMs: number): n
 export function emptyDayMessage(points: Record<string, TrackPoint[]>, visible: ResolvedEntity[]): boolean {
   return visible.every(e => (points[e.entity_id]?.length ?? 0) === 0)
 }
+
+/**
+ * Instant (epoch ms) a slider minute stands for: the last millisecond of that
+ * minute, so a fix received at hh:mm:13 already counts at minute hh:mm. The
+ * slider label keeps showing the start of the minute.
+ */
+export function sliderTime(dayStart: number, minute: number): number {
+  return dayStart + (minute + 1) * 60000 - 1
+}

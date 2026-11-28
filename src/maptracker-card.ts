@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit'
-import { emptyDayMessage, initialSliderValue, visibleEntities } from './card-logic'
+import { emptyDayMessage, initialSliderValue, sliderTime, visibleEntities } from './card-logic'
 import { resolveEntities } from './entities'
 import { DayHistory } from './history'
 import type { HomeAssistant } from './ha-types'
@@ -58,6 +58,13 @@ export class MapTrackerCard extends LitElement {
   private _darkMode = false
   private _mapView?: MapView
   private _resizeObserver?: ResizeObserver
+  private _knownToday = ''
+  private _connected?: boolean
+  private _timer?: ReturnType<typeof setInterval>
+  private readonly _onVisibility = (): void => {
+    if (document.visibilityState !== 'visible') return
+    if (!this._tick()) this._reloadToday()
+  }
 
   setConfig(config: MapTrackerCardConfig): void {
     if (!config || typeof config !== 'object') throw new Error('Invalid configuration')
@@ -96,6 +103,13 @@ export class MapTrackerCard extends LitElement {
       this._lang = lang
       this._t = createTranslator(lang)
     }
+    const connected = hass.connected
+    const reconnected = this._connected === false && connected === true
+    this._connected = connected
+    if (reconnected) {
+      this._reloadToday()
+      return
+    }
     this._handleLive(hass)
   }
 
@@ -112,10 +126,15 @@ export class MapTrackerCard extends LitElement {
     super.connectedCallback()
     // After a disconnect the map was destroyed: updated() recreates it.
     if (this.hasUpdated) this.requestUpdate()
+    this._timer = setInterval(() => this._tick(), 60000)
+    document.addEventListener('visibilitychange', this._onVisibility)
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback()
+    if (this._timer !== undefined) clearInterval(this._timer)
+    this._timer = undefined
+    document.removeEventListener('visibilitychange', this._onVisibility)
     this._destroyMap()
   }
 
@@ -137,6 +156,8 @@ export class MapTrackerCard extends LitElement {
       if (s) this._seenUpdated.set(e.entity_id, s.last_updated)
     }
     this._dayKey = this._today()
+    this._knownToday = this._dayKey
+    this._connected = hass.connected
     this._minute = initialSliderValue(this._dayKey, this._tz, Date.now())
     this._followNow = true
     this._mapView?.setDarkMode(this._darkMode)
@@ -172,6 +193,7 @@ export class MapTrackerCard extends LitElement {
       .then(points => {
         if (token !== this._loadToken) return
         this._points = points
+        if (dayKey === this._today()) this._replayStates(history, dayKey, points)
         this._loading = false
         this._loaded = true
         this._applyMap(true)
@@ -181,6 +203,61 @@ export class MapTrackerCard extends LitElement {
         this._loading = false
         this._error = err instanceof Error ? err.message : String((err as { message?: string })?.message ?? err)
       })
+  }
+
+  /** Feeds the current states into today's fresh history (duplicates and older points are ignored). */
+  private _replayStates(history: DayHistory, dayKey: string, loaded: Record<string, TrackPoint[]>): void {
+    const hass = this._hass
+    if (!hass) return
+    const ids = this._entities.map(e => e.entity_id)
+    for (const e of this._entities) {
+      const s = hass.states[e.entity_id]
+      if (!s) continue
+      this._seenUpdated.set(e.entity_id, s.last_updated)
+      history.applyLive(dayKey, e.entity_id, s, { maxAccuracy: this._config?.max_accuracy })
+    }
+    this._points = { ...(history.peek(dayKey, ids) ?? loaded) }
+  }
+
+  /** Drops today's cache and reloads it when today is displayed (the slider keeps following if it was). */
+  private _reloadToday(): void {
+    const history = this._history
+    if (!history) return
+    const today = this._today()
+    history.invalidate(today)
+    if (this._dayKey !== today) return
+    if (this._followNow) this._minute = sliderMax(this._dayKey, this._tz, Date.now())
+    this._loadDay()
+  }
+
+  /** Once-a-minute clock: moves "now" and handles midnight. Returns true when it started a load. */
+  private _tick(): boolean {
+    if (!this._history || !this._dayKey) return false
+    const today = this._today()
+    if (today !== this._knownToday) {
+      const old = this._knownToday
+      this._knownToday = today
+      // The old today was truncated when loaded: reload it if it is revisited.
+      this._history.invalidate(old)
+      if (this._dayKey === old && this._followNow) {
+        this._dayKey = today
+        this._minute = sliderMax(today, this._tz, Date.now())
+        this._followNow = true
+        this._loadDay()
+        return true
+      }
+    }
+    if (this._dayKey === today) {
+      if (this._followNow) {
+        const m = sliderMax(this._dayKey, this._tz, Date.now())
+        if (m !== this._minute) {
+          this._minute = m
+          this._applyMap(false)
+        }
+      }
+      this.requestUpdate() // the slider's max moves with the clock
+    }
+    return false
   }
 
   private _handleLive(hass: HomeAssistant): void {
@@ -210,7 +287,7 @@ export class MapTrackerCard extends LitElement {
     if (!map || !this._config) return
     const tracks = this._tracks()
     const { start } = dayBounds(this._dayKey, this._tz)
-    const t = start + this._minute * 60000
+    const t = sliderTime(start, this._minute)
     const tr = this._t
     map.setTracks(tracks, t, {
       staleAfter: this._config.stale_after ?? DEFAULTS.stale_after,
@@ -226,7 +303,7 @@ export class MapTrackerCard extends LitElement {
 
   private _setDay(dayKey: string): void {
     const today = this._today()
-    if (dayKey === this._dayKey || dayKey > today || !canGoBack(dayKey, today, this._maxDays + 1)) return
+    if ((dayKey === this._dayKey && !this._error) || dayKey > today || !canGoBack(dayKey, today, this._maxDays + 1)) return
     this._dayKey = dayKey
     this._minute = initialSliderValue(dayKey, this._tz, Date.now())
     this._followNow = dayKey === today
@@ -235,7 +312,8 @@ export class MapTrackerCard extends LitElement {
 
   private _onSlider(ev: Event): void {
     this._minute = Number((ev.target as HTMLInputElement).value)
-    this._followNow = this._dayKey === this._today() && this._minute >= sliderMax(this._dayKey, this._tz, Date.now())
+    // Compare with the rendered max, not a fresh clock reading.
+    this._followNow = this._dayKey === this._today() && this._minute >= Number((ev.target as HTMLInputElement).max)
     this._applyMap(false)
   }
 
@@ -372,10 +450,10 @@ export class MapTrackerCard extends LitElement {
   `
 }
 
-customElements.define('maptracker-card', MapTrackerCard)
+if (!customElements.get('maptracker-card')) customElements.define('maptracker-card', MapTrackerCard)
 
-;(window as unknown as { customCards?: unknown[] }).customCards ||= []
-;(window as unknown as { customCards: unknown[] }).customCards.push({
+const customCards = ((window as unknown as { customCards?: Record<string, unknown>[] }).customCards ||= [])
+if (!customCards.some(c => c['type'] === 'maptracker-card')) customCards.push({
   type: 'maptracker-card',
   name: 'Map Tracker Card',
   description: 'Browse the location history of device trackers by day and hour',

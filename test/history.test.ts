@@ -113,4 +113,17 @@ describe('DayHistory', () => {
     const r = h.peek(DAY, ids) as Record<string, unknown[]>
     expect(r[ids[0]]).toHaveLength(3)
   })
+
+  it('invalidate drops every cache entry of the day, so the next load queries again', async () => {
+    const { callWS, h } = make()
+    await h.load(DAY, 'UTC', ['device_tracker.a'], NOW)
+    await h.load(DAY, 'UTC', ['device_tracker.a', 'device_tracker.b'], NOW)
+    await h.load('2026-11-27', 'UTC', ['device_tracker.a'], NOW)
+    expect(callWS).toHaveBeenCalledTimes(3)
+    h.invalidate(DAY)
+    expect(h.peek(DAY, ['device_tracker.a'])).toBeUndefined()
+    expect(h.peek('2026-11-27', ['device_tracker.a'])).toBeDefined()
+    await h.load(DAY, 'UTC', ['device_tracker.a'], NOW)
+    expect(callWS).toHaveBeenCalledTimes(4)
+  })
 })

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { emptyDayMessage, initialSliderValue, visibleEntities } from '../src/card-logic'
+import { emptyDayMessage, initialSliderValue, sliderTime, visibleEntities } from '../src/card-logic'
+import { positionAt } from '../src/points'
+import { dayBounds } from '../src/time'
 import type { ResolvedEntity, TrackPoint } from '../src/types'
 
 const ent = (id: string): ResolvedEntity => ({ entity_id: id, name: id, color: '#fff', initials: 'X' })
@@ -38,5 +40,27 @@ describe('initialSliderValue', () => {
   })
   it('the autumn DST day has 1500 minutes', () => {
     expect(initialSliderValue('2026-10-25', 'Europe/Lisbon', now)).toBe(1499)
+  })
+})
+
+describe('sliderTime', () => {
+  const { start } = dayBounds('2026-11-27', 'UTC')
+  const at = (hh: number, mm: number, ss: number) => start + ((hh * 60 + mm) * 60 + ss) * 1000
+
+  it('is the last millisecond of the selected minute', () => {
+    expect(sliderTime(start, 0)).toBe(start + 59_999)
+    expect(sliderTime(start, 1439)).toBe(start + 86_400_000 - 1)
+  })
+  it('a fix at mm:13 is the position at minute mm', () => {
+    const p = pt(at(17, 23, 13))
+    expect(positionAt([pt(at(17, 0, 0)), p], sliderTime(start, 17 * 60 + 23))).toBe(p)
+  })
+  it('a fix at the next minute is not yet there', () => {
+    const early = pt(at(17, 0, 0))
+    expect(positionAt([early, pt(at(17, 24, 0))], sliderTime(start, 17 * 60 + 23))).toBe(early)
+  })
+  it('a past day 23:59:30 fix is included at minute 1439', () => {
+    const p = pt(at(23, 59, 30))
+    expect(positionAt([p], sliderTime(start, 1439))).toBe(p)
   })
 })
