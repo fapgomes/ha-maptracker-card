@@ -1,0 +1,133 @@
+# Map Tracker Card
+
+A Lovelace custom card for Home Assistant that shows where your `device_tracker`
+(and `person`) entities have been: a map with one track per device, a
+day navigator (previous/next day and a calendar), an hour slider that shows
+where each device was at any moment of the day, and a filter to focus on a
+single device.
+
+Today is live: new positions are appended to today's track as they arrive,
+and the markers follow the devices. Pick an earlier hour with the slider and
+each marker moves to where that device was at that time.
+
+## Screenshots
+
+<!-- TODO: add screenshots after the live install (e.g. images/card-light.png,
+images/card-dark.png) and reference them here. -->
+
+_Screenshots to be added._
+
+## Requirements
+
+- Home Assistant **2026.8** or later.
+- One or more `device_tracker` or `person` entities with GPS coordinates
+  (for example the Companion App, or a vehicle integration).
+- The `recorder` (enabled by default) — the tracks are built from the
+  entities' recorded history.
+
+## Installation — HACS
+
+Until the card is in the HACS default list, add it as a custom repository:
+
+1. In HACS, open the three-dot menu → **Custom repositories**.
+2. Add `https://github.com/fapgomes/ha-maptracker-card` with category
+   **Dashboard** (plugin).
+3. Search for **Map Tracker Card** and download it.
+
+> **A tagged release is required.** `dist/` is not committed, so HACS
+> installs the `maptracker-card.js` asset of a tagged release (`vX.Y.Z`),
+> not an arbitrary commit or branch.
+
+## Installation — manual
+
+1. Download `maptracker-card.js` from a
+   [tagged release](https://github.com/fapgomes/ha-maptracker-card/releases)
+   (or build it yourself — see [Development](#development)).
+2. Copy it to `config/www/maptracker-card/maptracker-card.js`. The `www`
+   folder is served as `/local/`; create it if it does not exist yet and
+   restart Home Assistant once so the folder is picked up.
+3. Go to **Settings → Dashboards → three-dot menu → Resources** and add a
+   new resource:
+   - URL: `/local/maptracker-card/maptracker-card.js`
+   - Resource type: **JavaScript module**
+
+## Configuration
+
+Minimal configuration (the card discovers the trackers by itself):
+
+```yaml
+type: custom:maptracker-card
+```
+
+Full example:
+
+```yaml
+type: custom:maptracker-card
+title: Location
+entities:
+  - device_tracker.phone
+  - entity: device_tracker.car_location
+    name: Car
+    color: "#e53935"
+max_days: 365
+height: 450
+stale_after: 30
+max_accuracy: 200
+show_dots: false
+tile_url: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+language: en
+```
+
+The card also has a visual editor (title, entities, `max_days`, `height`,
+`stale_after`, `max_accuracy` and `show_dots`); `tile_url`, `language` and the
+per-entity `name` and `color` are set in YAML.
+
+### Options
+
+| Option         | Type    | Default       | Description |
+| -------------- | ------- | ------------- | ----------- |
+| `entities`     | list    | auto-discover | `device_tracker` or `person` entities, as plain ids or as `entity` / `name` / `color` objects. When omitted or empty, every `device_tracker` whose `source_type` is `gps` is used. |
+| `title`        | string  | none          | Card header. |
+| `max_days`     | number  | `365`         | How far back the day navigator (arrows and calendar) can go. |
+| `height`       | number  | `450`         | Map height, in pixels. |
+| `stale_after`  | number  | `30`          | Minutes without a new position after which a marker is shown as stale. |
+| `max_accuracy` | number  | unset         | Maximum `gps_accuracy`, in metres; positions with worse accuracy are discarded. Unset means no filter. |
+| `show_dots`    | boolean | `false`       | Draw a dot at every recorded position along the track. |
+| `tile_url`     | string  | CARTO tiles   | Tile URL template (`{z}/{x}/{y}`) to use instead of the default light/dark CARTO basemap. |
+| `language`     | string  | HA language   | `en` or `pt`; falls back to the Home Assistant language, then English. |
+
+Per-entity options (when an entry in `entities` is an object):
+
+| Option   | Type   | Default                  | Description |
+| -------- | ------ | ------------------------ | ----------- |
+| `entity` | string | required                 | The entity id. |
+| `name`   | string | the entity's friendly name | Label shown on the marker and in the filter. |
+| `color`  | string | from a built-in palette  | Colour of the track and the marker. |
+
+## Notes and limitations
+
+- **History is limited by the recorder.** The tracks come from the recorder,
+  which keeps `purge_keep_days` days (10 by default). The card cannot know that
+  limit, so `max_days` only bounds the navigation; days beyond what the
+  recorder keeps show the empty message ("No locations on this day (history may have been purged)").
+- **Trackers that rarely report** (for example SmartThings Find) produce
+  jumpy tracks, because there are few positions to join. Their stale
+  markers are semi-transparent and show "last location at HH:MM".
+- **Do not list a `person` and its own tracker together.** The same track is
+  drawn twice. Automatic discovery only includes `device_tracker`
+  entities, so it never does this; it can only happen with an explicit list.
+
+## Development
+
+```bash
+npm install
+npm run build
+npm test
+npm run typecheck
+```
+
+The bundle is written to `dist/maptracker-card.js`.
+
+## License
+
+See [LICENSE](LICENSE).

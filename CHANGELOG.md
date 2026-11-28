@@ -1,0 +1,26 @@
+# Changelog
+
+Every notable change to this project is recorded here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] — 2026-11-28
+
+### Added
+
+- Map card showing the track of each `device_tracker` or `person` entity,
+  built from the recorder history, with the markers following new positions
+  live on today's track.
+- Day navigation with previous/next arrows and a calendar, limited by
+  `max_days` (default 365).
+- Hour slider that shows where each device was at the chosen moment.
+- Filter to show a single device or all of them.
+- Automatic discovery of GPS `device_tracker` entities when `entities` is
+  not set; per-entity `name` and `color`.
+- Stale markers (semi-transparent, with the time of the last location) after
+  `stale_after` minutes (default 30).
+- Options `max_accuracy`, `show_dots`, `height`, `title`, `tile_url` and
+  `language` (English and Portuguese).
+- Visual editor for the common options.
+- Light and dark map tiles following the Home Assistant theme.
