@@ -14,5 +14,6 @@
   "editor.height": "Height (px)",
   "editor.stale_after": "Stale after (minutes)",
   "editor.max_accuracy": "Maximum accuracy (m)",
-  "editor.show_dots": "Show dots"
+  "editor.show_dots": "Show dots",
+  "editor.show_legend": "Show legend"
 }

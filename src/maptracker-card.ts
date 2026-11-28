@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit'
-import { emptyDayMessage, initialSliderValue, sliderTime, visibleEntities } from './card-logic'
+import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, visibleEntities } from './card-logic'
 import { resolveEntities } from './entities'
 import { DayHistory } from './history'
 import type { HomeAssistant } from './ha-types'
@@ -10,7 +10,7 @@ import type { MapTrackerCardConfig, ResolvedEntity, TrackPoint } from './types'
 
 export const CARD_VERSION = '0.1.2'
 
-const DEFAULTS = { max_days: 365, stale_after: 30, height: 450, show_dots: false }
+const DEFAULTS = { max_days: 365, stale_after: 30, height: 450, show_dots: false, show_legend: true }
 const NO_POINTS: TrackPoint[] = []
 
 const cardSizeOf = (height: number): number => Math.ceil((height + 110) / 50)
@@ -119,7 +119,8 @@ export class MapTrackerCard extends LitElement {
 
   getGridOptions() {
     const height = this._config?.height ?? DEFAULTS.height
-    return { columns: 'full', rows: Math.ceil((height + 110) / 56), min_rows: 6 }
+    const legend = (this._config?.show_legend ?? DEFAULTS.show_legend) ? 40 : 0
+    return { columns: 'full', rows: Math.ceil((height + 110 + legend) / 56), min_rows: 6 }
   }
 
   override connectedCallback(): void {
@@ -318,7 +319,11 @@ export class MapTrackerCard extends LitElement {
   }
 
   private _onFilter(ev: Event): void {
-    this._filter = (ev.target as HTMLSelectElement).value
+    this._setFilter((ev.target as HTMLSelectElement).value)
+  }
+
+  private _setFilter(value: string): void {
+    this._filter = value
     this._applyMap(true)
   }
 
@@ -376,6 +381,7 @@ export class MapTrackerCard extends LitElement {
     const { start } = dayBounds(this._dayKey, this._tz)
     const empty = !this._loading && !this._error && this._entities.length > 0 &&
       emptyDayMessage(this._points, this._visible())
+    const dimmed = this._filter !== 'all' && this._entities.some(e => e.entity_id === this._filter)
     return html`
       <ha-card .header=${config.title ?? ''}>
         <div class="bar">
@@ -396,6 +402,14 @@ export class MapTrackerCard extends LitElement {
             ${this._entities.map(e => html`<option value=${e.entity_id} ?selected=${this._filter === e.entity_id}>${e.name}</option>`)}
           </select>
         </div>
+        ${(config.show_legend ?? DEFAULTS.show_legend) && this._entities.length > 0
+          ? html`<div class="legend">
+            ${this._entities.map(e => html`<button class="chip ${dimmed && this._filter !== e.entity_id ? 'dim' : ''}"
+              aria-pressed=${this._filter === e.entity_id ? 'true' : 'false'}
+              @click=${() => this._setFilter(legendToggle(this._filter, e.entity_id))}>
+              <span class="dot" style="background:${e.color}"></span>${e.name}</button>`)}
+          </div>`
+          : nothing}
         ${this._entities.length === 0
           ? html`<div class="message" style="height:${height}px">${t('no_entities')}</div>`
           : html`
@@ -424,6 +438,14 @@ export class MapTrackerCard extends LitElement {
     }
     .bar button:disabled { opacity: 0.4; cursor: default; }
     .bar button:not(:disabled):hover { border-color: var(--primary-color); color: var(--primary-color); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; font: inherit; color: var(--primary-text-color);
+      background: none; cursor: pointer; border: 1px solid var(--divider-color); border-radius: 8px; padding: 2px 10px;
+    }
+    .chip[aria-pressed='true'] { border-color: var(--primary-color); color: var(--primary-color); }
+    .chip.dim { opacity: 0.45; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
     .date-wrap { position: relative; display: inline-block; }
     .date-wrap input {
       position: absolute; left: 0; bottom: 0; width: 100%; height: 0; opacity: 0; pointer-events: none; border: 0; padding: 0;

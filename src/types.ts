@@ -9,6 +9,7 @@ export interface MapTrackerCardConfig {
   stale_after?: number
   max_accuracy?: number
   show_dots?: boolean
+  show_legend?: boolean
   tile_url?: string
   language?: string
 }

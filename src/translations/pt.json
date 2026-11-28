@@ -14,5 +14,6 @@
   "editor.height": "Altura (px)",
   "editor.stale_after": "Desatualizado após (minutos)",
   "editor.max_accuracy": "Precisão máxima (m)",
-  "editor.show_dots": "Mostrar pontos"
+  "editor.show_dots": "Mostrar pontos",
+  "editor.show_legend": "Mostrar legenda"
 }

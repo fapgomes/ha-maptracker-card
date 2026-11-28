@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyDayMessage, initialSliderValue, sliderTime, visibleEntities } from '../src/card-logic'
+import { emptyDayMessage, initialSliderValue, legendToggle, sliderTime, visibleEntities } from '../src/card-logic'
 import { positionAt } from '../src/points'
 import { dayBounds } from '../src/time'
 import type { ResolvedEntity, TrackPoint } from '../src/types'
@@ -62,5 +62,20 @@ describe('sliderTime', () => {
   it('a past day 23:59:30 fix is included at minute 1439', () => {
     const p = pt(at(23, 59, 30))
     expect(positionAt([p], sliderTime(start, 1439))).toBe(p)
+  })
+})
+
+describe('legendToggle', () => {
+  it('selects the clicked entity when showing all', () => {
+    expect(legendToggle('all', 'person.a')).toBe('person.a')
+  })
+  it('switches to another entity', () => {
+    expect(legendToggle('person.a', 'person.b')).toBe('person.b')
+  })
+  it('returns to all when clicking the selected entity', () => {
+    expect(legendToggle('person.a', 'person.a')).toBe('all')
+  })
+  it('selects the clicked entity when the current filter is a vanished id', () => {
+    expect(legendToggle('person.gone', 'person.a')).toBe('person.a')
   })
 })

@@ -74,12 +74,13 @@ height: 450
 stale_after: 30
 max_accuracy: 200
 show_dots: false
+show_legend: true
 tile_url: https://tile.openstreetmap.org/{z}/{x}/{y}.png
 language: en
 ```
 
 The card also has a visual editor (title, entities, `max_days`, `height`,
-`stale_after`, `max_accuracy` and `show_dots`); `tile_url`, `language` and the
+`stale_after`, `max_accuracy`, `show_dots` and `show_legend`); `tile_url`, `language` and the
 per-entity `name` and `color` are set in YAML.
 
 ### Options
@@ -93,6 +94,7 @@ per-entity `name` and `color` are set in YAML.
 | `stale_after`  | number  | `30`          | Minutes without a new position after which a marker is shown as stale. |
 | `max_accuracy` | number  | unset         | Maximum `gps_accuracy`, in metres; positions with worse accuracy are discarded. Unset means no filter. |
 | `show_dots`    | boolean | `false`       | Draw a dot at every recorded position along the track. |
+| `show_legend`  | boolean | `true`        | Show a row with each device's colour and name; clicking a name filters the map to that device (click again for all). |
 | `tile_url`     | string  | OSM tiles     | Tile URL template (`{z}/{x}/{y}`) to use instead of the default OpenStreetMap layer (shown inverted in dark mode). |
 | `language`     | string  | HA language   | `en` or `pt`; falls back to the Home Assistant language, then English. |
 

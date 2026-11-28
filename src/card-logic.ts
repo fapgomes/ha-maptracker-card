@@ -25,3 +25,8 @@ export function emptyDayMessage(points: Record<string, TrackPoint[]>, visible: R
 export function sliderTime(dayStart: number, minute: number): number {
   return dayStart + (minute + 1) * 60000 - 1
 }
+
+/** New filter value after a legend click: the entity, or 'all' when it is already the filter. */
+export function legendToggle(current: string, entityId: string): string {
+  return current === entityId ? 'all' : entityId
+}

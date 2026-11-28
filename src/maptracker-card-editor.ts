@@ -33,6 +33,7 @@ export class MapTrackerCardEditor extends LitElement {
       { name: 'stale_after', selector: { number: { min: 1, max: 1440, unit_of_measurement: 'min', mode: 'box' } } },
       { name: 'max_accuracy', selector: { number: { min: 1, max: 10000, unit_of_measurement: 'm', mode: 'box' } } },
       { name: 'show_dots', selector: { boolean: {} } },
+      { name: 'show_legend', selector: { boolean: {} } },
     ]
   }
 
