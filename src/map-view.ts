@@ -61,6 +61,10 @@ export class MapView {
     this.tiles = L.tileLayer(opts.tileUrl ?? OSM_URL, {
       attribution: ATTRIBUTION,
       maxZoom: 19,
+      // Home Assistant serves its pages with "Referrer-Policy: no-referrer",
+      // and OSM's tile servers block requests without a Referer. Send only
+      // the origin, and only to the default OSM layer.
+      ...(this.customTiles ? {} : { referrerPolicy: 'strict-origin-when-cross-origin' }),
     }).addTo(this.map)
     this.setDarkMode(opts.darkMode)
   }
