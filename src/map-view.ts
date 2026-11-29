@@ -35,7 +35,11 @@ interface Layers {
   color?: string
   dotsKey?: { points: TrackPoint[]; show: boolean; color: string }
   lineColor?: string
+  lineName?: string
 }
+
+const PAST_WEIGHT = 4
+const FUTURE_WEIGHT = 3
 
 export class MapView {
   private map: L.Map
@@ -82,9 +86,15 @@ export class MapView {
       let l = this.layers.get(entity.entity_id)
       if (!l) {
         l = {
-          past: L.polyline([], { opacity: 0.9, weight: 4 }).addTo(this.map),
-          future: L.polyline([], { opacity: 0.25, weight: 3, dashArray: '4 6' }).addTo(this.map),
+          past: L.polyline([], { opacity: 0.9, weight: PAST_WEIGHT }).addTo(this.map),
+          future: L.polyline([], { opacity: 0.25, weight: FUTURE_WEIGHT, dashArray: '4 6' }).addTo(this.map),
           dots: L.layerGroup().addTo(this.map),
+        }
+        // Hovering a track names its device and thickens the line.
+        for (const [line, weight] of [[l.past, PAST_WEIGHT], [l.future, FUTURE_WEIGHT]] as const) {
+          line.bindTooltip('', { sticky: true, direction: 'top', offset: [0, -8] })
+          line.on('mouseover', () => line.setStyle({ weight: weight + 3 }))
+          line.on('mouseout', () => line.setStyle({ weight }))
         }
         this.layers.set(entity.entity_id, l)
       }
@@ -96,6 +106,11 @@ export class MapView {
         l.past.setStyle({ color: entity.color })
         l.future.setStyle({ color: entity.color })
         l.lineColor = entity.color
+      }
+      if (l.lineName !== entity.name) {
+        l.past.setTooltipContent(escapeHtml(entity.name))
+        l.future.setTooltipContent(escapeHtml(entity.name))
+        l.lineName = entity.name
       }
 
       // Dots depend only on the track, not on t: rebuild only when it changes.

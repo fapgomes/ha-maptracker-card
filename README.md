@@ -9,7 +9,8 @@ position.
 
 Today is live: new positions are appended to today's track as they arrive,
 and the markers follow the devices. Pick an earlier hour with the slider and
-each marker moves to where that device was at that time.
+each marker moves to where that device was at that time. Hovering a track
+on the map shows the name of its device.
 
 ## Screenshots
 
