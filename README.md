@@ -29,7 +29,12 @@ The screenshots use made-up tracks in Lisbon.
 
 ## Installation — HACS
 
-Until the card is in the HACS default list, add it as a custom repository:
+Until the card is in the HACS default list, add it as a custom repository.
+The badge below opens it in your own Home Assistant in one click:
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fapgomes&repository=ha-maptracker-card&category=plugin)
+
+Or by hand:
 
 1. In HACS, open the three-dot menu → **Custom repositories**.
 2. Add `https://github.com/fapgomes/ha-maptracker-card` with category
@@ -133,6 +138,12 @@ npm run typecheck
 ```
 
 The bundle is written to `dist/maptracker-card.js`.
+
+## Support the project
+
+If this project is useful to you, consider buying me a coffee to help keep it going:
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-fapgomes-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/fapgomes)
 
 ## License
 
