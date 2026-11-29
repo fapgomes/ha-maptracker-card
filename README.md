@@ -121,12 +121,59 @@ Per-entity options (when an entry in `entities` is an object):
   which keeps `purge_keep_days` days (10 by default). The card cannot know that
   limit, so `max_days` only bounds the navigation; days beyond what the
   recorder keeps show the empty message ("No locations on this day (history may have been purged)").
+  To browse further back, see [Keeping more history](#keeping-more-history).
 - **Trackers that rarely report** (for example SmartThings Find) produce
   jumpy tracks, because there are few positions to join. Their stale
   markers are semi-transparent and show "last location at HH:MM".
 - **Do not list a `person` and its own tracker together.** The same track is
   drawn twice. Automatic discovery only includes `device_tracker`
   entities, so it never does this; it can only happen with an explicit list.
+
+## Keeping more history
+
+With the default recorder settings the card can only go back 10 days. It is
+worth keeping the location history longer, but raising `purge_keep_days` for
+every entity makes the database grow a lot. A good compromise is to keep a long
+history for everything and then purge, every day, all the entities that the
+card does not need.
+
+1. Raise the retention in `configuration.yaml` (365 days in this example):
+
+   ```yaml
+   recorder:
+     purge_keep_days: 365
+   ```
+
+2. Add an automation that keeps only 10 days for everything except the
+   `person` entities and the `device_tracker` entities with GPS
+   (`source_type: gps`):
+
+   ```yaml
+   alias: Recorder - purge non-location entities
+   triggers:
+     - trigger: time
+       at: "04:30:00"
+   actions:
+     - action: recorder.purge_entities
+       data:
+         keep_days: 10
+         entity_id: >
+           {{ (states
+                 | rejectattr('domain', 'in', ['person', 'device_tracker'])
+                 | map(attribute='entity_id') | list)
+              + (states.device_tracker
+                 | rejectattr('attributes.source_type', 'eq', 'gps')
+                 | map(attribute='entity_id') | list) }}
+   mode: single
+   ```
+
+   The template lists every entity that currently exists, so entities that were
+   removed from Home Assistant are only purged by the recorder's own
+   `purge_keep_days`. Long-term statistics are not affected by either purge.
+
+After the change, the history builds up from that day on: days that were
+already purged do not come back. The card's `max_days` (365 by default) should
+match the new retention.
 
 ## Development
 
