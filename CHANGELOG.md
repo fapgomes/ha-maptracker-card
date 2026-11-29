@@ -5,6 +5,13 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] — 2026-11-29
+
+### Added
+
+- Hovering a track on the map shows the name of its device in a tooltip and
+  thickens the line.
+
 ## [0.4.0] — 2026-11-29
 
 ### Added
