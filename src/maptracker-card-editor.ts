@@ -27,7 +27,7 @@ export class MapTrackerCardEditor extends LitElement {
       { name: 'title', selector: { text: {} } },
       {
         name: 'entities',
-        selector: { entity: { multiple: true, filter: [{ domain: 'device_tracker' }, { domain: 'person' }] } },
+        selector: { entity: { multiple: true, reorder: true, filter: [{ domain: 'device_tracker' }, { domain: 'person' }] } },
       },
       { name: 'max_days', selector: { number: { min: 1, max: 3650, mode: 'box' } } },
       { name: 'height', selector: { number: { min: 200, max: 1200, unit_of_measurement: 'px', mode: 'box' } } },

@@ -5,6 +5,9 @@ describe('mergeEntities', () => {
   it('keeps objects that stay selected and uses strings for new ones', () => {
     expect(mergeEntities([{ entity: 'a', name: 'X' }, 'b'], ['a', 'c'])).toEqual([{ entity: 'a', name: 'X' }, 'c'])
   })
+  it('follows the new order when the list is reordered', () => {
+    expect(mergeEntities([{ entity: 'a', name: 'X' }, 'b', 'c'], ['c', 'a', 'b'])).toEqual(['c', { entity: 'a', name: 'X' }, 'b'])
+  })
   it('returns undefined when nothing is selected', () => {
     expect(mergeEntities(['a'], [])).toBeUndefined()
   })
@@ -28,6 +31,9 @@ describe('mergeEntities with auto-discovery', () => {
   })
   it('writes an explicit list once a discovered tracker is removed', () => {
     expect(mergeEntities(undefined, ['y'], ['x', 'y'])).toEqual(['y'])
+  })
+  it('writes an explicit list once the discovered trackers are reordered', () => {
+    expect(mergeEntities(undefined, ['y', 'x'], ['x', 'y'])).toEqual(['y', 'x'])
   })
   it('ignores the discovered list when entities is already set', () => {
     expect(mergeEntities(['x', 'y'], ['x', 'y'], ['x', 'y'])).toEqual(['x', 'y'])

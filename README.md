@@ -95,7 +95,7 @@ per-entity `name` and `color` are set in YAML.
 
 | Option         | Type    | Default       | Description |
 | -------------- | ------- | ------------- | ----------- |
-| `entities`     | list    | auto-discover | `device_tracker` or `person` entities, as plain ids or as `entity` / `name` / `color` objects. When omitted or empty, every `device_tracker` whose `source_type` is `gps` is used; the visual editor then lists those trackers, so removing one turns the list into an explicit one. |
+| `entities`     | list    | auto-discover | `device_tracker` or `person` entities, as plain ids or as `entity` / `name` / `color` objects. When omitted or empty, every `device_tracker` whose `source_type` is `gps` is used; the visual editor then lists those trackers, so removing one turns the list into an explicit one. The order of the list is the order of the filter and the legend, and it can be changed by dragging the entities in the visual editor (which also turns the list into an explicit one). Entities without a `color` take theirs from the palette by position, so reordering them changes their colours. |
 | `title`        | string  | none          | Card header. |
 | `max_days`     | number  | `365`         | How far back the day navigator (arrows and calendar) can go. |
 | `height`       | number  | `450`         | Map height, in pixels. |
