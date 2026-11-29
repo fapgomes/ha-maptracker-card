@@ -5,6 +5,21 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] — 2026-11-29
+
+### Added
+
+- The entities in the visual editor can be reordered by dragging them. The
+  order is the order of the filter and the legend; entities without a
+  `color` take theirs from the palette by position, so reordering changes
+  their colours.
+
+### Documentation
+
+- README section on keeping a longer location history: a recorder example
+  that keeps 365 days for the GPS trackers and persons and purges
+  everything else daily at 10 days.
+
 ## [0.3.1] — 2026-11-28
 
 ### Changed
