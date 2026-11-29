@@ -1,10 +1,11 @@
 # Map Tracker Card
 
 A Lovelace custom card for Home Assistant that shows where your `device_tracker`
-(and `person`) entities have been: a map with one track per device, a
+(and `person`) entities have been: a map with one coloured track per device, a
 day navigator (previous/next day and a calendar), an hour slider that shows
-where each device was at any moment of the day, and a filter to focus on a
-single device.
+where each device was at any moment of the day, a colour legend that doubles
+as a filter, and marks under the slider at every minute with a recorded
+position.
 
 Today is live: new positions are appended to today's track as they arrive,
 and the markers follow the devices. Pick an earlier hour with the slider and
@@ -12,10 +13,11 @@ each marker moves to where that device was at that time.
 
 ## Screenshots
 
-<!-- TODO: add screenshots after the live install (e.g. images/card-light.png,
-images/card-dark.png) and reference them here. -->
+![Map Tracker Card, light theme](https://raw.githubusercontent.com/fapgomes/ha-maptracker-card/main/images/card-light.png)
 
-_Screenshots to be added._
+![Map Tracker Card, dark theme](https://raw.githubusercontent.com/fapgomes/ha-maptracker-card/main/images/card-dark.png)
+
+The screenshots use made-up tracks in Lisbon.
 
 ## Requirements
 
