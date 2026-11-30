@@ -5,6 +5,15 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] — 2026-11-30
+
+### Added
+
+- With `show_dots` on, hovering or tapping a dot on the map shows the name
+  of its device and when it was there: the arrival time, or the arrival and
+  last-report times when the device stayed at that position. The dot grows
+  slightly on hover.
+
 ## [0.4.1] — 2026-11-29
 
 ### Added
