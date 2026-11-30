@@ -89,3 +89,11 @@ export function splitAt(points: TrackPoint[], t: number): { past: TrackPoint[]; 
 export function isStale(p: TrackPoint, t: number, staleAfterMin: number): boolean {
   return t - p.lastSeen > staleAfterMin * 60000
 }
+
+/** When the device was at p: its arrival time, or "arrival – last report" if it stayed. */
+export function timeSpan(p: TrackPoint, formatTime: (ms: number) => string): string {
+  const from = formatTime(p.t)
+  if (p.lastSeen <= p.t) return from
+  const to = formatTime(p.lastSeen)
+  return to === from ? from : `${from} – ${to}`
+}

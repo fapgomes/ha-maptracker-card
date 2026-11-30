@@ -1,6 +1,6 @@
 import * as L from 'leaflet/dist/leaflet-src.esm.js'
 import leafletCss from './leaflet-css'
-import { isStale, positionAt, splitAt } from './points'
+import { isStale, positionAt, splitAt, timeSpan } from './points'
 import type { ResolvedEntity, TrackPoint } from './types'
 
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -36,10 +36,12 @@ interface Layers {
   dotsKey?: { points: TrackPoint[]; show: boolean; color: string }
   lineColor?: string
   lineName?: string
+  formatTime?: (ms: number) => string
 }
 
 const PAST_WEIGHT = 4
 const FUTURE_WEIGHT = 3
+const DOT_RADIUS = 3
 
 export class MapView {
   private map: L.Map
@@ -114,15 +116,26 @@ export class MapView {
       }
 
       // Dots depend only on the track, not on t: rebuild only when it changes.
+      // Their tooltips read the name and the time format when they open.
+      l.formatTime = opts.formatTime
+      const layers = l
       const k = l.dotsKey
       if (!k || k.points !== points || k.show !== opts.showDots || k.color !== entity.color) {
         l.dots.clearLayers()
         if (opts.showDots) {
           for (const p of points) {
-            L.circleMarker(toLL(p), {
-              radius: 3, color: entity.color, fillColor: entity.color, fillOpacity: 0.8, weight: 1,
-              interactive: false,
-            }).addTo(l.dots)
+            // Hovering (or tapping) a dot tells when the device was there.
+            const dot = L.circleMarker(toLL(p), {
+              radius: DOT_RADIUS, color: entity.color, fillColor: entity.color, fillOpacity: 0.8, weight: 1,
+            })
+            dot.bindTooltip(
+              () => `<strong>${escapeHtml(layers.lineName ?? '')}</strong><br>` +
+                escapeHtml(timeSpan(p, layers.formatTime ?? String)),
+              { direction: 'top', offset: [0, -6] },
+            )
+            dot.on('mouseover', () => dot.setRadius(DOT_RADIUS + 2))
+            dot.on('mouseout', () => dot.setRadius(DOT_RADIUS))
+            dot.addTo(l.dots)
           }
         }
         l.dotsKey = { points, show: opts.showDots, color: entity.color }

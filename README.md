@@ -103,7 +103,7 @@ per-entity `name` and `color` are set in YAML.
 | `zoom`         | number  | unset         | Initial zoom, centred on home. Unset fits the map to the day's tracks. Choosing a single device still zooms to its track. |
 | `stale_after`  | number  | `30`          | Minutes without a new position after which a marker is shown as stale. |
 | `max_accuracy` | number  | unset         | Maximum `gps_accuracy`, in metres; positions with worse accuracy are discarded. Unset means no filter. |
-| `show_dots`    | boolean | `false`       | Draw a dot at every recorded position along the track. |
+| `show_dots`    | boolean | `false`       | Draw a dot at every recorded position along the track. Hovering or tapping a dot shows when the device was there. |
 | `show_legend`  | boolean | `true`        | Show a row with each device's colour and name; clicking a name filters the map to that device (click again for all). |
 | `tile_url`     | string  | OSM tiles     | Tile URL template (`{z}/{x}/{y}`) to use instead of the default OpenStreetMap layer (shown inverted in dark mode). |
 | `language`     | string  | HA language   | `en` or `pt`; falls back to the Home Assistant language, then English. |

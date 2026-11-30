@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appendPoint, isStale, normalizeHistory, pointFromState, positionAt, splitAt } from '../src/points'
+import { appendPoint, isStale, normalizeHistory, pointFromState, positionAt, splitAt, timeSpan } from '../src/points'
 import type { HistoryState } from '../src/ha-types'
 import type { TrackPoint } from '../src/types'
 
@@ -125,5 +125,22 @@ describe('appendPoint', () => {
     expect(appendPoint([P(10, 1, 1)], P(20, 2, 2))).toHaveLength(2)
     const p = P(1)
     expect(appendPoint([], p)).toEqual([p])
+  })
+})
+
+describe('timeSpan', () => {
+  const fmt = (ms: number) => new Date(ms).toISOString().slice(11, 16)
+  const pt = (t: number, lastSeen: number): TrackPoint => ({ t, lastSeen, lat: 41.5, lon: -8.4 })
+  it('gives a single time for a position reported once', () => {
+    expect(timeSpan(pt(at(14, 32), at(14, 32)), fmt)).toBe('14:32')
+  })
+  it('gives the range for a position the device stayed at', () => {
+    expect(timeSpan(pt(at(14, 32), at(15, 10)), fmt)).toBe('14:32 – 15:10')
+  })
+  it('gives a single time when both ends fall in the same minute', () => {
+    expect(timeSpan(pt(at(14, 32), at(14, 32) + 40e3), fmt)).toBe('14:32')
+  })
+  it('gives a single time when the last report predates the point', () => {
+    expect(timeSpan(pt(DAY, DAY - 3600e3), fmt)).toBe('00:00')
   })
 })
