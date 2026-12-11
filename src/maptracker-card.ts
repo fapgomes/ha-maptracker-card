@@ -8,7 +8,7 @@ import { MapView, type MapTrack } from './map-view'
 import { addDays, canGoBack, canGoForward, dayBounds, dayKeyOf, formatDay, formatTime, resolveTimeZone, sliderMax } from './time'
 import type { MapTrackerCardConfig, ResolvedEntity, TrackPoint } from './types'
 
-export const CARD_VERSION = '0.4.2'
+export const CARD_VERSION = '0.4.3'
 
 const DEFAULTS = { max_days: 365, stale_after: 30, height: 450, show_dots: false, show_legend: true }
 const NO_POINTS: TrackPoint[] = []

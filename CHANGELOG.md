@@ -5,6 +5,14 @@ Every notable change to this project is recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] — 2026-12-11
+
+### Added
+
+- French translation (`language: fr`, or a Home Assistant set to French).
+  The date in the header then follows the French format (`ven. 20/11/2026`)
+  instead of the US one.
+
 ## [0.4.2] — 2026-11-30
 
 ### Added
