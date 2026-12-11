@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PALETTE, discoverTrackers, resolveEntities } from '../src/entities'
 import { createTranslator, pickLanguage } from '../src/localize'
 import en from '../src/translations/en.json'
+import fr from '../src/translations/fr.json'
 import pt from '../src/translations/pt.json'
 import { fakeHass } from './helpers/fake-hass'
 
@@ -52,13 +53,17 @@ describe('resolveEntities', () => {
 })
 
 describe('translations', () => {
-  it('en and pt have the same keys', () => {
+  it('every catalogue has the same keys as en', () => {
+    expect(Object.keys(fr).sort()).toEqual(Object.keys(en).sort())
     expect(Object.keys(pt).sort()).toEqual(Object.keys(en).sort())
   })
   it('translates and interpolates', () => {
     expect(createTranslator('pt')('error', { error: 'x' })).toBe('Não foi possível carregar o histórico: x')
     expect(createTranslator('en')('nope')).toBe('nope')
     expect(pickLanguage('pt-PT', 'en')).toBe('pt')
-    expect(pickLanguage(undefined, 'fr')).toBe('en')
+    expect(createTranslator('fr')('error', { error: 'x' })).toBe("Impossible de charger l'historique : x")
+    expect(pickLanguage('fr-FR', 'en')).toBe('fr')
+    expect(pickLanguage(undefined, 'fr')).toBe('fr')
+    expect(pickLanguage(undefined, 'de')).toBe('en')
   })
 })

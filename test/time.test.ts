@@ -77,5 +77,6 @@ describe('formatting', () => {
   })
   it('formatDay', () => {
     expect(formatDay('2026-11-20', LX, 'pt')).toContain('20/11/2026')
+    expect(formatDay('2026-11-20', LX, 'fr')).toContain('20/11/2026')
   })
 })

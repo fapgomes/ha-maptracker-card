@@ -1,7 +1,8 @@
 import en from './translations/en.json'
+import fr from './translations/fr.json'
 import pt from './translations/pt.json'
 
-const CATALOGUES: Record<string, Record<string, string>> = { en, pt }
+const CATALOGUES: Record<string, Record<string, string>> = { en, fr, pt }
 const FALLBACK = 'en'
 
 export type TranslateFn = (key: string, vars?: Record<string, string | number>) => string

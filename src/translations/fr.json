@@ -1,0 +1,20 @@
+{
+  "filter.all": "Tous",
+  "nav.previous": "Jour précédent",
+  "nav.next": "Jour suivant",
+  "empty": "Aucune position ce jour-là (l'historique a peut-être été purgé)",
+  "loading": "Chargement…",
+  "error": "Impossible de charger l'historique : {error}",
+  "marker.last_seen": "dernière position à {time}",
+  "marker.accuracy": "±{m} m",
+  "no_entities": "Aucun traceur GPS trouvé",
+  "editor.title": "Titre",
+  "editor.entities": "Entités",
+  "editor.max_days": "Jours d'historique",
+  "editor.height": "Hauteur (px)",
+  "editor.zoom": "Zoom initial",
+  "editor.stale_after": "Obsolète après (minutes)",
+  "editor.max_accuracy": "Précision maximale (m)",
+  "editor.show_dots": "Afficher les points",
+  "editor.show_legend": "Afficher la légende"
+}
